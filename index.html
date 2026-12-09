@@ -108,6 +108,23 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 /* centred overlay card (start, end) */
 #over{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;padding:max(64px,env(safe-area-inset-top)) 12px 12px}
 #over.on{display:flex}
+#over.out .oc{animation:popout .24s ease-in forwards}
+@keyframes popout{to{transform:translateY(14px) scale(.96);opacity:0;filter:blur(3px)}}
+#bar .ghost{position:absolute;left:0;right:0;top:0;padding:inherit;pointer-events:none}
+#wp{position:fixed;left:50%;transform:translateX(-50%);top:max(94px,12%);z-index:7;text-align:center;pointer-events:none;color:#fff;opacity:0}
+#wp .k{font:800 13px/1 Figtree;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
+#wp .card{display:inline-block;padding:12px 20px 12px;border-radius:20px;background:rgba(9,18,44,.55);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.16);box-shadow:0 18px 50px rgba(0,0,0,.3)}
+#wp .n{font:clamp(26px,6vw,38px)/1.05 'DM Serif Display',serif;margin:4px 0 8px;white-space:nowrap}
+#wp .c{display:inline-block;font:700 14px Figtree;padding:6px 12px;border-radius:99px;background:rgba(9,18,44,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.18)}
+#wp .tr{display:flex;gap:6px;justify-content:center;margin-top:12px}
+#wp .tr i{width:22px;height:4px;border-radius:2px;background:rgba(255,255,255,.28)}
+#wp .tr i.d{background:#ffd76a}#wp .tr i.c{background:#fff;animation:wpb .9s ease-in-out infinite alternate}
+@keyframes wpb{to{opacity:.35}}
+#sum{position:fixed;left:50%;transform:translateX(-50%);top:max(96px,13%);white-space:nowrap;z-index:7;text-align:center;pointer-events:none;color:#fff;opacity:0}
+#sum .k{font:800 13px/1 Figtree;letter-spacing:.22em;text-transform:uppercase;opacity:.85}
+#sum .card{padding:16px 28px 18px;border-radius:24px;background:rgba(9,18,44,.5);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+#sum .n{font:clamp(48px,12vw,104px)/1 'DM Serif Display',serif;text-shadow:0 0 40px rgba(255,215,106,.35),0 6px 40px rgba(0,0,0,.35);margin-top:8px;font-variant-numeric:tabular-nums}
+#veil{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;background:radial-gradient(ellipse at 50% 60%,rgba(0,0,0,0),rgba(4,10,28,.55))}
 .oc{width:min(560px,100%);max-height:100%;overflow:auto;background:rgba(9,18,44,.72);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);color:#fff;border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:22px 20px 18px;box-shadow:0 30px 80px rgba(0,0,0,.45);animation:pop .45s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes pop{from{transform:translateY(20px) scale(.97);opacity:0}}
 .oc h2{font:clamp(30px,7vw,44px)/1.02 'DM Serif Display',serif;margin:0 0 6px;text-wrap:balance}
@@ -168,7 +185,7 @@ button{font:inherit;cursor:pointer;border:0;color:inherit;background:none}
 .hudl b{font-size:13px;letter-spacing:0;margin-left:4px}
 </style>
 
-<div id="bar" class="hide"></div><div id="over"></div><div id="cele"><span class="cn"></span><span class="cp"></span></div><div id="flash"></div><div id="count"></div>
+<div id="veil"></div><div id="wp"></div><div id="sum"></div><div id="bar" class="hide"></div><div id="over"></div><div id="cele"><span class="cn"></span><span class="cp"></span></div><div id="flash"></div><div id="count"></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true"><div class="card" id="mcard"></div></div>
 
 <script>
@@ -339,7 +356,7 @@ function globeR(v,g){const m=Math.min(g.Ws,g.Hs);for(let i=1;i<RT.length;i++)if(
 let last=performance.now();
 function frame(tm){
   const dt=Math.min(.05,(tm-last)/1000);last=tm;
-  const pv=camV;if(anim){const k=clamp((tm-anim.t0)/anim.dur,0,1);camV=lerp(anim.v0,anim.v1,ease(k));if(k>=1){camV=anim.v1;anim=null}}
+  const pv=camV;if(anim){const k=clamp((tm-anim.t0)/anim.dur,0,1);camV=lerp(anim.v0,anim.v1,(anim.e||ease)(k));if(k>=1){camV=anim.v1;anim=null}}
   const spd=dt>0?Math.abs(camV-pv)/dt:0;shk.x=shk.y=0;if(tm<shakeUntil){const r=(shakeUntil-tm)/800;shk.x=(Math.random()-.5)*shakeAmp*Math.min(1,r);shk.y=(Math.random()-.5)*shakeAmp*Math.min(1,r)}
   if(tm-bedT>200){bedT=tm;setBeds(!!anim&&camV>pv||burnUntil>tm,camV)}
   const g=geo(),a=camAlt(),v=camV;drift+=dt;
@@ -398,7 +415,7 @@ function burst(n,cols){const g=geo();for(let i=0;i<n;i++)sparks.push({x:g.bx+(Ma
 /* ---------- altimeter ---------- */
 function buildMeter(){const m=$("#meter");if(!m)return;const g=geo();const top=110,bottom=SIDE()?40:H-g.Hs+30;m.style.top=top+"px";m.style.height=Math.max(120,g.Hs-top-40)+"px";
   const a=camAlt();m.innerHTML=MILES.filter((_,i)=>[7,11,14].includes(i)).map(x=>`<s class="${a>=x[0]?"on":""}" style="bottom:${vOf(x[0])/vOf(MOON)*100}%">${esc(L==="fr"?x[1]:x[2]).replace(/\s*\(.*\)/,"")}</s>`).join("")+`<i id="mk"></i>`}
-function milestone(i){const m=MILES[i];toast(`${t("passed")} : ${L==="fr"?m[1]:m[2]}`,fmtM(m[0]));sfx.chime()}
+function milestone(i){if(mode==="summit"||mode==="land")return;const m=MILES[i];toast(`${t("passed")} : ${L==="fr"?m[1]:m[2]}`,fmtM(m[0]));sfx.chime()}
 
 /* ---------- matching ---------- */
 function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(!m||!n)return m||n;let prev=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const cur=[i];for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));prev=cur}return prev[n]}
@@ -415,11 +432,11 @@ function suggest(p,v){const q=norm(v);if(!q||p.u==="x")return[];const U=uni(p),s
 
 const SHARE_URL="https://aloysdeboissezon.github.io/zephyr/";
 /* ---------- extra strings ---------- */
-Object.assign(T.fr,{start:"Commencer le vol",ready:"Prêt à décoller ?",readyFree:"Vol libre",readyFreeL:"Sept nouvelles questions au hasard, pour t'entraîner. Ne compte pas dans ta série.",
+Object.assign(T.fr,{summitK:"Altitude atteinte",start:"Commencer le vol",ready:"Prêt à décoller ?",readyFree:"Vol libre",readyFreeL:"Sept nouvelles questions au hasard, pour t'entraîner. Ne compte pas dans ta série.",
  bad:"ne convient pas — essaie encore !",unk:"n'est pas reconnu — essaie une autre réponse.",already:"Déjà proposé.",dymQ:"Tu voulais dire",yes:"Oui",no:"Non",
  nextQ:"Suivant",landB:"Atterrir",flog:"Journal de vol",fcatch:"Tes réponses",fbear:"Les paliers",copy:"Copier le résultat",prompt:"Question",score:"Score",
  again:"Nouveau vol libre",home:"Accueil",pts:"pts",takeoff:"Décollage !",noAnswer:"Pas de réponse valable"});
-Object.assign(T.en,{start:"Start the flight",ready:"Ready for take-off?",readyFree:"Free flight",readyFreeL:"Seven new random questions for practice. Doesn't count toward your streak.",
+Object.assign(T.en,{summitK:"Altitude reached",start:"Start the flight",ready:"Ready for take-off?",readyFree:"Free flight",readyFreeL:"Seven new random questions for practice. Doesn't count toward your streak.",
  bad:"doesn't fit — keep trying!",unk:"isn't recognised — try another answer.",already:"Already tried.",dymQ:"Did you mean",yes:"Yes",no:"No",
  nextQ:"Next",landB:"Land",flog:"Flight log",fcatch:"Your answers",fbear:"The bearings",copy:"Copy result",prompt:"Question",score:"Score",
  again:"New free flight",home:"Home",pts:"pts",takeoff:"Lift-off!",noAnswer:"No valid answer"});
@@ -494,9 +511,34 @@ function dots(){const d=$("#dots");if(!G1||mode==="intro"||mode==="pre"){d.inner
   d.innerHTML=G1.set.map((_,i)=>{const a=G1.answers[i];const bg=a?(a.t>=0?TIERS[a.t].c:a.t===-1?MISS.c:TOUT.c):"";return`<div class="dot${i===G1.r&&mode!=="end"?" cur":""}" style="${bg?`background:${bg};color:#13213f;border-color:#fff`:""}">${i+1}</div>`}).join("")}
 function setTag(){$("#tag").textContent=G1&&G1.kind==="free"?t("free"):t("flight")+DAY;$("#bLang").textContent=L==="fr"?"EN":"FR";document.documentElement.lang=L}
 function legendHTML(){return`<div class="legend">${TIERS.map(x=>`<div style="background:${x.c}"><b>+${x.p}</b>${x.n[LI()]}</div>`).join("")}</div>`}
-function showOver(h){over.innerHTML=`<div class="oc">${h}</div>`;over.classList.add("on")}
-function hideOver(){over.classList.remove("on");over.innerHTML=""}
+function showOver(h){ovTok++;over.classList.remove("out");over.innerHTML=`<div class="oc">${h}</div>`;over.classList.add("on")}
+function hideOver(){if(!over.classList.contains("on"))return;const tk=++ovTok;over.classList.add("out");setTimeout(()=>{if(tk!==ovTok)return;over.classList.remove("on","out");over.innerHTML=""},240)}
 function hideBar(){bar.classList.add("hide")}
+let ovTok=0;
+function setBar(html){const hidden=bar.classList.contains("hide")||!bar.children.length;const h0=bar.getBoundingClientRect().height;
+  let gh=null;if(!hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){gh=document.createElement("div");gh.className="ghost";gh.innerHTML=bar.innerHTML;gh.querySelectorAll("[id]").forEach(e=>e.removeAttribute("id"))}
+  bar.innerHTML=html;const kids=[...bar.children];
+  if(gh){bar.appendChild(gh);gh.animate([{opacity:1,transform:"none"},{opacity:0,transform:"translateY(-12px)"}],{duration:200,easing:"ease-in",fill:"forwards"}).onfinish=()=>gh.remove();
+    const h1=bar.getBoundingClientRect().height;if(Math.abs(h1-h0)>2){bar.style.overflow="hidden";bar.animate([{height:h0+"px"},{height:h1+"px"}],{duration:380,easing:"cubic-bezier(.2,.9,.3,1)"}).onfinish=()=>{bar.style.overflow=""}}
+    kids.forEach((c,i)=>{if(c.classList.contains("tl"))return;c.animate([{opacity:0,transform:"translateY(14px)",filter:"blur(2px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:420,delay:150+i*55,easing:"cubic-bezier(.2,.9,.3,1)",fill:"backwards"})})}}
+function whoosh(up){noise(.9,up?220:1600,up?1700:200,.09,"bandpass");noise(.5,90,60,.05,"lowpass",.05)}
+function veil(on,ms){$("#veil").animate([{opacity:on?0:1},{opacity:on?1:0}],{duration:ms||500,easing:"ease-in-out",fill:"forwards"})}
+function waypoint(r,cb){const p=byId(G1.set[r]);const w=$("#wp");
+  w.innerHTML=`<div class="card"><div class="k">${t("prompt")} ${r+1}/${ROUNDS}</div><div class="n">${esc((CAT[p.cat]||CAT.misc)[LI()])}</div><div class="tr">${Array.from({length:ROUNDS},(_,i)=>`<i class="${i<r?"d":i===r?"c":""}"></i>`).join("")}</div></div>`;
+  whoosh(true);addFx("wind",performance.now());BAL.animate([{translate:"0 0"},{translate:"0 -10px"},{translate:"0 0"}],{duration:1300,easing:"ease-in-out"});
+  w.getAnimations().forEach(a=>a.cancel());w.animate([{opacity:0,transform:"translate(-50%,22px) scale(.92)",filter:"blur(6px)"},{opacity:1,transform:"translate(-50%,0)",filter:"blur(0)"}],{duration:340,easing:"cubic-bezier(.2,.9,.3,1.15)",fill:"forwards"});
+  setTimeout(()=>w.animate([{opacity:1,transform:"translate(-50%,0)"},{opacity:0,transform:"translate(-50%,-16px) scale(1.03)",filter:"blur(4px)"}],{duration:420,easing:"ease-in",fill:"forwards"}),1250);
+  setTimeout(cb,600)}
+function summit(cb){hideBar();if(anim){setTimeout(()=>summit(cb),120);return}{const tt=$("#toast");tt&&tt.animate([{opacity:getComputedStyle(tt).opacity},{opacity:0}],{duration:250,fill:"forwards"}).finished.then(a=>{a.cancel();tt.className=tt.className.replace(/\bon\b/,"")})}const s=$("#sum"),fa=G1.S;s.innerHTML=`<div class="card"><div class="k">${t("summitK")}</div><div class="n" id="sumN">${fmtA(altOf(0))}</div></div>`;
+  veil(true,700);s.animate([{opacity:0,transform:"translateX(-50%) scale(.85)",filter:"blur(8px)"},{opacity:1,transform:"translateX(-50%)",filter:"blur(0)"}],{duration:500,easing:"cubic-bezier(.2,.9,.3,1.2)",fill:"forwards"});
+  const t0=performance.now(),D0=1500,N=$("#sumN");tone(220,1.5,.05,"triangle",0,880);
+  const st=()=>{const k=clamp((performance.now()-t0)/D0,0,1);N.textContent=fmtA(altOf(fa*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(st);else{sfx.chime();$("#flash").animate([{opacity:0},{opacity:.35},{opacity:0}],{duration:700,easing:"ease-out"});addFx("ring",performance.now());shake(260,3);N.animate([{transform:"scale(1.12)"},{transform:"scale(1)"}],{duration:420,easing:"cubic-bezier(.2,.9,.3,1.3)"});
+    setTimeout(()=>{s.animate([{opacity:1,transform:"translateX(-50%)"},{opacity:0,transform:"translate(-50%,-30px) scale(.94)"}],{duration:380,easing:"ease-in",fill:"forwards"});setTimeout(cb,360)},1100)}};requestAnimationFrame(st)}
+function land(cb){if(camV<=0.01){cb&&cb();return}mode="land";hideBar();const v0=camV,dur=clamp(1700+v0*260,1800,3600);
+  anim={v0,v1:0,t0:performance.now(),dur,e:k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2};lastMile=-1;burnUntil=0;whoosh(false);addFx("speed",performance.now());veil(true,dur*.4);
+  setTimeout(()=>{veil(false,600);BAL.animate([{scale:"1 1",translate:"0 0"},{scale:"1.07 .93",translate:"0 6px"},{scale:".98 1.02"},{scale:"1 1",translate:"0 0"}],{duration:620,easing:"ease-out"});
+    shake(300,4);addFx("puff",performance.now());noise(.45,90,40,.3,"lowpass");tone(60,.35,.18,"sine",0,40);try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+    setTimeout(()=>cb&&cb(),520)},dur)}
 function intro(){
   mode="intro";dots();setTag();hideBar();const done=S.days[DAY];
   showOver(`<h2>${t("title")}</h2><p class="lead">${t("lead")}</p>
@@ -506,20 +548,19 @@ function intro(){
   else $("#bGo").onclick=()=>takeoff("daily");
   $("#bFree").onclick=()=>preFree();buildMeter();setTimeout(()=>{const b=$("#bGo")||$("#bSee");b&&b.focus()},80)}
 function preFree(){mode="pre";hideBar();showOver(`<h2>${t("readyFree")}</h2><p class="lead">${t("readyFreeL")}</p>${legendHTML()}<div class="stack"><button class="btn" id="bGoF">${t("start")}</button><button class="btn ghost" id="bHome">${t("home")}</button></div>`);
-  $("#bGoF").onclick=()=>takeoff("free");$("#bHome").onclick=()=>{descend();intro()};setTimeout(()=>$("#bGoF").focus(),80)}
+  $("#bGoF").onclick=()=>takeoff("free");$("#bHome").onclick=()=>{hideOver();setTimeout(()=>land(()=>intro()),200)};setTimeout(()=>$("#bGoF").focus(),80)}
 function restore(){for(const k in hl)delete hl[k];S0=G1.S;camV=vOf(altOf(S0));lastMile=MILES.reduce((m,x,i)=>altOf(S0)>=x[0]?i:m,-1)}
 function descend(){if(camV>0.01){anim={v0:camV,v1:0,t0:performance.now(),dur:2200};lastMile=-1}}
 function takeoff(kind){ac();hideOver();mode="count";G1={kind,set:kind==="daily"?dailySet(DAY):freeSet(),r:0,answers:[],S:0};S0=0;setTag();
-  const wait=camV>0.01?2300:0;descend();
-  setTimeout(()=>{lastMile=-1;const c=$("#count");let n=3;const step=()=>{if(n>0){c.textContent=n;c.animate([{transform:"scale(1.6)",opacity:0},{transform:"scale(1)",opacity:1},{opacity:0}],{duration:900,easing:"ease-out"});sfx.count(n);noise(.35,400,900,.12,"bandpass");n--;setTimeout(step,900)}
-    else{c.textContent=t("takeoff");c.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1)",opacity:1,offset:.3},{opacity:0}],{duration:1300,easing:"ease-out"});sfx.count(0);burnUntil=performance.now()+1300;anim={v0:0,v1:vOf(4),t0:performance.now(),dur:1300};setTimeout(()=>{c.textContent="";question()},1000)}};step()},wait)}
+  const go=()=>{lastMile=-1;const c=$("#count");let n=3;const step=()=>{if(n>0){c.textContent=n;c.animate([{transform:"scale(1.6)",opacity:0},{transform:"scale(1)",opacity:1},{opacity:0}],{duration:900,easing:"ease-out"});sfx.count(n);noise(.35,400,900,.12,"bandpass");n--;setTimeout(step,900)}
+    else{c.textContent=t("takeoff");c.animate([{transform:"scale(.6)",opacity:0},{transform:"scale(1)",opacity:1,offset:.3},{opacity:0}],{duration:1300,easing:"ease-out"});sfx.count(0);burnUntil=performance.now()+1300;anim={v0:0,v1:vOf(4),t0:performance.now(),dur:1300};setTimeout(()=>{c.textContent="";question()},1000)}};step()};setTimeout(()=>land(go),250)}
 function question(){
   mode="question";busy=false;tried=new Set();dymK=null;dots();const p=byId(G1.set[G1.r]);
-  bar.innerHTML=`<div class="tl" id="tl" style="width:100%"></div>
+  setBar(`<div class="tl" id="tl" style="width:100%"></div>
    <div class="bh"><span>${esc((CAT[p.cat]||CAT.misc)[LI()])}</span><span>· ${t("prompt")} ${G1.r+1}/${ROUNDS}</span><span class="sec" id="sec">${TIME}</span></div>
    <div class="bq">${esc(p.q[LI()])}</div>${p.s[LI()]?`<p class="bs">${esc(p.s[LI()])}</p>`:`<p class="bs"></p>`}
    <div class="fb" id="fb" aria-live="polite"></div>
-   <form class="inp" id="frm"><input id="in" ${p.num?'inputmode="numeric"':""} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${t("typeP")}" aria-label="${t("typeP")}"><button class="go" aria-label="${t("ok")}">↵</button></form>`;
+   <form class="inp" id="frm"><input id="in" ${p.num?'inputmode="numeric"':""} autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${t("typeP")}" aria-label="${t("typeP")}"><button class="go" aria-label="${t("ok")}">↵</button></form>`);
   bar.classList.remove("hide");
   $("#frm").onsubmit=e=>{e.preventDefault();if(dymK){acceptDym();return}attempt(p,$("#in").value)};
   $("#in").addEventListener("input",()=>{if(dymK){dymK=null;$("#fb").className="fb"}});
@@ -556,10 +597,10 @@ function submit(res){
   dots();if(G1.kind==="daily")persist(false);
   const tier=res.t>=0?TIERS[res.t]:TOUT;const last=G1.r===ROUNDS-1;
   const note=res.t>=0&&p.n&&p.n[res.k];
-  bar.innerHTML=`<div class="res"><span class="tn" style="color:${tier.c}">${esc(tier.n[LI()])}</span><span class="pt">${res.t>=0?"+"+fmtA(res.g):"+0 m"}<small>${res.t>=0?"+"+TIERS[res.t].p+" "+t("pts"):t("noAnswer")}</small></span>
+  setBar(`<div class="res"><span class="tn" style="color:${tier.c}">${esc(tier.n[LI()])}</span><span class="pt">${res.t>=0?"+"+fmtA(res.g):"+0 m"}<small>${res.t>=0?"+"+TIERS[res.t].p+" "+t("pts"):t("noAnswer")}</small></span>
    ${res.t>=0?`<div class="an">${esc(nameOf(p,res.k))}${note?`<small>${esc(note[LI()])}</small>`:""}</div>`:""}
-   <div class="ft">${esc(p.f[LI()])}</div></div><button class="btn" id="nx">${last?t("landB"):t("nextQ")} ↵</button>`;
-  const nx=$("#nx");nx.onclick=()=>{G1.r++;if(G1.r>=ROUNDS)end();else question()};setTimeout(()=>nx.focus({preventScroll:true}),400)}
+   <div class="ft">${esc(p.f[LI()])}</div></div><button class="btn" id="nx">${last?t("landB"):t("nextQ")} ↵</button>`);
+  const nx=$("#nx");let gone=false;nx.onclick=()=>{if(gone)return;gone=true;nx.disabled=true;G1.r++;if(G1.r>=ROUNDS){mode="summit";summit(()=>end())}else waypoint(G1.r,question)};setTimeout(()=>nx.focus({preventScroll:true}),400)}
 function persist(fin,q){S.days[DAY]={set:G1.set,answers:G1.answers,S:G1.S,fin:!!fin,q:q||null};save()}
 function streak(){let s=0,d=DAY;while(S.days[d]&&S.days[d].fin){s++;d--}return s}
 function shareText(){const g=G1.answers.map(a=>a.t>=0?TIERS[a.t].e:a.t===-1?MISS.e:TOUT.e).join("");return`🎈 Zéphyr ${G1.kind==="free"?"· "+t("free"):t("flight")+DAY} — ${fmtA(altOf(G1.S))} · ${G1.S} ${t("pts")}\n${g}\n${BEAR[bearOf(G1.S)][LI()+1]}${SHARE_URL?"\n"+SHARE_URL:""}`}
@@ -576,7 +617,7 @@ function end(replay){
    <div style="height:14px"></div><div class="two"><button class="btn" id="bShare">${t("copy")}</button><button class="btn ghost" id="bAgain">${t("again")}</button></div>
    ${G1.kind==="daily"?`<p class="next">${t("streak")} <b>${streak()}</b> · ${t("record")} <b>${fmtA(altOf(S.best||0))}</b><br>${t("nextFlight")} <b id="cd">--</b></p>`:`<p class="next">${t("freeNote")}</p>`}`);
   $("#bShare").onclick=async()=>{try{await navigator.clipboard.writeText(shareText());toast(t("copied"))}catch(e){toast(t("nocopy"))}};
-  $("#bAgain").onclick=()=>{descend();preFree()};countdown()}
+  $("#bAgain").onclick=()=>{hideOver();setTimeout(()=>land(()=>preFree()),200)};countdown()}
 function countdown(){const el=$("#cd");if(!el)return;const n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1);const s=Math.max(0,Math.floor((m-n)/1000));el.textContent=[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(v=>String(v).padStart(2,"0")).join(":");setTimeout(countdown,1000)}
 let tt=null;function toast(a,b){const e=$("#toast");e.innerHTML=esc(a)+(b?`<small>${esc(b)}</small>`:"");e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2400)}
 
